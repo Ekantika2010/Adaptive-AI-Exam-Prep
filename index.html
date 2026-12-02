@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Adaptive AI Exam Prep</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@18.3.1",
+          "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+          "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+          "lucide-react": "https://esm.sh/lucide-react@0.460.0?deps=react@18.3.1"
+        }
+      }
+    </script>
+    <script src="https://unpkg.com/@babel/standalone@7.26.2/babel.min.js"></script>
+  </head>
+  <body class="bg-slate-50">
+    <div id="root"></div>
+    <script type="module">
+      import React from "react";
+      import { createRoot } from "react-dom/client";
+
+      const rootEl = document.getElementById("root");
+
+      async function boot() {
+        try {
+          const response = await fetch("./App.jsx", { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status} while loading App.jsx`);
+          }
+
+          const source = await response.text();
+          const { code } = window.Babel.transform(source, {
+            presets: [["react", { runtime: "automatic" }]],
+            filename: "App.jsx",
+          });
+
+          const blob = new Blob([code], { type: "application/javascript" });
+          const moduleUrl = URL.createObjectURL(blob);
+          const { default: App } = await import(moduleUrl);
+          URL.revokeObjectURL(moduleUrl);
+
+          createRoot(rootEl).render(React.createElement(App));
+        } catch (err) {
+          console.error(err);
+          rootEl.innerHTML = `
+            <div style="max-width:600px;margin:48px auto;padding:24px;font-family:system-ui,sans-serif;background:#fff;border:1px solid #fecaca;border-radius:12px;color:#991b1b;">
+              <h2 style="margin:0 0 8px;font-size:18px;">Failed to start app</h2>
+              <pre style="white-space:pre-wrap;font-size:13px;margin:0;">${String(err.message || err)}</pre>
+            </div>
+          `;
+        }
+      }
+
+      boot();
+    </script>
+  </body>
+</html>
